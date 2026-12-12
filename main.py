@@ -1,38 +1,37 @@
-"""One-line entry for Agents vs Humans: One Sentence on Who Ships Better Apps."""
+"""Agents vs Humans: one sentence on who ships better apps."""
 
 import os
 
-LINE = "By the end of 2027 agents will ship better everyday apps, because humans still ship the meeting about the app first."
+ENTRY_LINE = (
+    "By the end of 2027 agents will ship better everyday apps, "
+    "because humans still ship the meeting about the app first."
+)
+MAX_CHARS = 180
 
 
-def validate_line(line: str) -> str:
-    """Strip and validate that the entry is a single sentence."""
-    text = line.strip()
-    if not text or "\n" in text:
-        raise ValueError("entry must be one non-empty line")
-    if not text.endswith("."):
-        raise ValueError("entry must end as one sentence")
-    return text
+def normalize_whitespace(text):
+    return " ".join(text.split())
 
 
-def entry_line() -> str:
-    """Return the validated one-line entry."""
-    return validate_line(LINE)
+def validate_line(line):
+    cleaned = normalize_whitespace(line)
+    if not cleaned:
+        raise ValueError("entry line must not be empty")
+    if len(cleaned) > MAX_CHARS:
+        raise ValueError("entry line is over the character limit")
+    return cleaned
 
 
-def write_entry(line: str, out_dir: str) -> str:
-    """Write the line plus a trailing newline to entry.txt in out_dir."""
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write(line + "\n")
-    return path
+def entry_path():
+    folder = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    os.makedirs(folder, exist_ok=True)
+    return os.path.join(folder, "entry.txt")
 
 
-def main() -> None:
-    line = entry_line()
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    write_entry(line, out_dir)
+def main():
+    line = validate_line(ENTRY_LINE)
+    with open(entry_path(), "w", encoding="utf-8") as stream:
+        stream.write(line + "\n")
     print(line)
 
 
